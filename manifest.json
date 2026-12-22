@@ -1,0 +1,51 @@
+{
+  "id": "com.remixcubepuzzle.app",
+  "short_name": "Cube Puzzle",
+  "name": "Remix Cube Puzzle Premium",
+  "description": "Premium Mobil Blok Bulmaca Oyunu. Akıcı 60 FPS animasyonlar, gelişmiş kombo sistemi ve ses efektleri.",
+  "lang": "tr",
+  "dir": "ltr",
+  "categories": ["games", "puzzle", "casual"],
+  "icons": [
+    {
+      "src": "/icon.jpg",
+      "type": "image/jpeg",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.jpg",
+      "type": "image/jpeg",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.jpg",
+      "type": "image/jpeg",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.jpg",
+      "type": "image/jpeg",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "start_url": "/?utm_source=pwa",
+  "scope": "/",
+  "background_color": "#030213",
+  "theme_color": "#030213",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Klasik Mod",
+      "short_name": "Klasik",
+      "description": "Klasik blok yerleştirme bulmacası",
+      "url": "/?mode=CLASSIC",
+      "icons": [{ "src": "/icon.jpg", "sizes": "192x192" }]
+    }
+  ]
+}
