@@ -1,0 +1,8 @@
+{
+  "name": "Remix Cube Puzzle Premium",
+  "description": "Premium mobil uyumlu Block Blast bulmaca oyunu. Akıcı 60 FPS animasyonlar, gelişmiş kombo sistemi ve ses efektleri.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

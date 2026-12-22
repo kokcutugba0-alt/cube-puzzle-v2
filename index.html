@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    
+    <!-- PWA ve Mobil Entegrasyonu -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0f172a" />
+    
+    <!-- iOS / Android Standalone & Fullscreen Portrait Desteği -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Cube Puzzle" />
+    <meta name="screen-orientation" content="portrait" />
+    <meta name="x5-orientation" content="portrait" />
+    <meta name="full-screen" content="yes" />
+    <meta name="x5-fullscreen" content="true" />
+    <link rel="apple-touch-icon" href="/icon.jpg" />
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+
+    <!-- Google Fonts: Inter, Nunito, Space Grotesk, JetBrains Mono, Fredoka for razor-sharp typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&family=Nunito:wght@700;800;900&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    
+    <title>Remix Cube Puzzle Premium</title>
+    <meta name="description" content="Premium mobil uyumlu Block Blast bulmaca oyunu. Akıcı 60 FPS animasyonlar, gelişmiş kombo sistemi ve ses efektleri." />
+    <meta property="og:title" content="Remix Cube Puzzle Premium" />
+    <meta property="og:description" content="Premium mobil uyumlu Block Blast bulmaca oyunu. Akıcı 60 FPS animasyonlar, gelişmiş kombo sistemi ve ses efektleri." />
+    <style>
+      html, body, #root {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background-color: #000000;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    
+    <!-- Service Worker Auto Unregister & Single-Shot Reload Guard for Dev Restarts -->
+    <script>
+      (function () {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function(registrations) {
+            for (var i = 0; i < registrations.length; i++) {
+              registrations[i].unregister().catch(function() {});
+            }
+          }).catch(function() {});
+        }
+        if ('caches' in window) {
+          caches.keys().then(function(names) {
+            for (var i = 0; i < names.length; i++) {
+              caches.delete(names[i]).catch(function() {});
+            }
+          }).catch(function() {});
+        }
+        window.addEventListener('vite:preloadError', function(event) {
+          event.preventDefault();
+          try {
+            var last = parseInt(sessionStorage.getItem('cube_puzzle_reload_ts') || '0', 10);
+            var now = Date.now();
+            if (now - last > 8000) {
+              sessionStorage.setItem('cube_puzzle_reload_ts', String(now));
+              window.location.reload();
+            }
+          } catch (e) {}
+        });
+      })();
+    </script>
+  </body>
+</html>
+
