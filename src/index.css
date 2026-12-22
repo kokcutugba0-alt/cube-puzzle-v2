@@ -1,0 +1,3410 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* 4K Ultra-Sharp Display & Pixel-Perfect Subpixel Antialiasing */
+*, *::before, *::after {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+  -webkit-text-size-adjust: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: #000000; /* pure black outside app frame */
+  color: #f3f4f6;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+/* 4K GPU Subpixel Compositing & Hardware Acceleration */
+#game-board, #game-board-container {
+  backface-visibility: hidden;
+}
+
+/* 4K SVG Crisp Vector Geometric Precision */
+svg {
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+}
+
+/* Custom premium styles and keyframes */
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  10%, 30%, 50%, 70%, 90% { transform: translate(-4px, 2px); }
+  20%, 40%, 60%, 80% { transform: translate(4px, -2px); }
+}
+
+@keyframes block-pop {
+  0% { transform: scale(0.92); }
+  65% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+@keyframes flash-clear {
+  0% { background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 0 20px #fff; }
+  100% { background-color: transparent; box-shadow: none; }
+}
+
+@keyframes cell-blast-fade {
+  0% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes spin-clockwise {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Patlama Önizlemesi 5 Derece Alternatif Salınım (Wiggle) Animasyonu - Tam bitişik */
+@keyframes clear-wiggle-right-first {
+  0% {
+    transform: scale(1.0) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.0) rotate(5deg);
+  }
+  50% {
+    transform: scale(1.0) rotate(0deg);
+  }
+  75% {
+    transform: scale(1.0) rotate(-5deg);
+  }
+  100% {
+    transform: scale(1.0) rotate(0deg);
+  }
+}
+
+@keyframes clear-wiggle-left-first {
+  0% {
+    transform: scale(1.0) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.0) rotate(-5deg);
+  }
+  50% {
+    transform: scale(1.0) rotate(0deg);
+  }
+  75% {
+    transform: scale(1.0) rotate(5deg);
+  }
+  100% {
+    transform: scale(1.0) rotate(0deg);
+  }
+}
+
+.animate-clear-wiggle-right {
+  animation: clear-wiggle-right-first 0.42s ease-in-out infinite;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.animate-clear-wiggle-left {
+  animation: clear-wiggle-left-first 0.42s ease-in-out infinite;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+@keyframes spin-counter-clockwise {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes rainbow-hue-cycle {
+  0% {
+    filter: hue-rotate(0deg) brightness(1.2);
+  }
+  50% {
+    filter: hue-rotate(180deg) brightness(1.5);
+  }
+  100% {
+    filter: hue-rotate(360deg) brightness(1.2);
+  }
+}
+
+@keyframes cell-ring-expand {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 12px 3px rgba(255, 255, 255, 0.95), inset 0 0 8px rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.55);
+    box-shadow: 0 0 32px 8px rgba(255, 255, 255, 0), inset 0 0 16px rgba(255, 255, 255, 0);
+    border-color: rgba(255, 255, 255, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes led-orbit-dot {
+  0% {
+    transform: rotate(0deg) translateX(18px) rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg) translateX(18px) rotate(-360deg);
+  }
+}
+
+.animate-cell-blast-fade {
+  animation: cell-blast-fade 0.45s cubic-bezier(0.2, 0.9, 0.4, 1) forwards;
+}
+
+.animate-cell-blast-spin {
+  animation: spin-clockwise 0.35s linear infinite;
+}
+
+.animate-cell-blast-spin-reverse {
+  animation: spin-counter-clockwise 0.45s linear infinite;
+}
+
+.animate-cell-blast-ring {
+  animation: cell-ring-expand 0.45s cubic-bezier(0.12, 1, 0.28, 1) forwards;
+}
+
+.animate-rainbow-cycle {
+  animation: rainbow-hue-cycle 0.8s linear infinite;
+}
+
+@keyframes rainbow-border-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes white-blast-contact-flash {
+  0% {
+    background-color: #ffffff;
+    opacity: 1;
+    transform: scale(1.12);
+    box-shadow: 0 0 24px 6px #ffffff, 0 0 40px 10px rgba(255, 255, 255, 0.95), inset 0 0 15px #ffffff;
+  }
+  30% {
+    background-color: #ffffff;
+    opacity: 0.95;
+    transform: scale(1.15);
+    box-shadow: 0 0 20px 4px #ffffff, inset 0 0 10px #ffffff;
+  }
+  60% {
+    background-color: rgba(255, 255, 255, 0.6);
+    opacity: 0.7;
+    transform: scale(1.06);
+  }
+  100% {
+    background-color: transparent;
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+.animate-white-contact-flash {
+  animation: white-blast-contact-flash 0.4s cubic-bezier(0.1, 0.9, 0.3, 1) forwards;
+}
+
+/* 3D Falling Ice Drop Animation */
+@keyframes ice-block-fall-down {
+  0% {
+    transform: translateY(-280px) scale(0.6) rotate(-12deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(10px) scale(1.08) rotate(3deg);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(-5px) scale(0.96) rotate(-1deg);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.animate-ice-drop {
+  animation: ice-block-fall-down 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  will-change: transform, opacity;
+}
+
+/* Individual Block Clearing Radiance - Blokların arka planındaki patlama yapan bloğun rengindeki canlı ışıklandırma */
+.cell-clearing-radiant-glow {
+  pointer-events: none;
+  mix-blend-mode: screen;
+  will-change: opacity, transform;
+  animation: clearing-radiant-shimmer 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes clearing-radiant-shimmer {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+/* Widespread Diffuse Relaxing Backlit Mirror Glow with Brilliant White Core & Crisp Laser Radiance */
+.backlit-mirror-ambient-glow {
+  position: absolute;
+  inset: -4px;
+  border-radius: 8px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(186, 230, 253, 0.85) 35%,
+    rgba(59, 130, 246, 0.45) 70%,
+    transparent 100%
+  );
+  filter: blur(6px);
+  animation: backlit-aura-subtle 3.5s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 10;
+  mix-blend-mode: screen;
+  will-change: opacity, transform;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Crisp Pure Laser Halo - Görseldeki yatay/dikey berrak beyaz-mavi lazer hattı */
+.backlit-mirror-inner-halo {
+  position: absolute;
+  inset: -2px;
+  border-radius: 6px;
+  filter: blur(2.5px);
+  opacity: 0.98;
+  pointer-events: none;
+  z-index: 12;
+  mix-blend-mode: screen;
+  box-shadow: 0 0 14px 4px rgba(186, 230, 253, 0.95), 0 0 24px 6px rgba(59, 130, 246, 0.6), inset 0 0 6px rgba(255, 255, 255, 0.95);
+  animation: backlit-subtle-shimmer 3s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.backlit-mirror-inner-halo.backlit-row {
+  background: linear-gradient(
+    90deg,
+    rgba(147, 197, 253, 0.6) 0%,
+    rgba(255, 255, 255, 0.98) 50%,
+    rgba(147, 197, 253, 0.6) 100%
+  );
+}
+
+.backlit-mirror-inner-halo.backlit-col {
+  background: linear-gradient(
+    180deg,
+    rgba(147, 197, 253, 0.6) 0%,
+    rgba(255, 255, 255, 0.98) 50%,
+    rgba(147, 197, 253, 0.6) 100%
+  );
+}
+
+.backlit-mirror-inner-halo.backlit-corner {
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(186, 230, 253, 0.85) 40%,
+    rgba(59, 130, 246, 0.5) 75%,
+    transparent 100%
+  );
+}
+
+/* Innermost Diffuse Brilliant White Core Light */
+.backlit-mirror-white-core {
+  position: absolute;
+  inset: -1px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.98);
+  filter: blur(1.5px);
+  opacity: 0.95;
+  pointer-events: none;
+  z-index: 14;
+  mix-blend-mode: screen;
+  animation: white-core-glow 3s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes backlit-subtle-shimmer {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.995) translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes white-core-glow {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.99) translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.015) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes backlit-aura-subtle {
+  0% {
+    opacity: 0.88;
+    transform: scale(0.99) translate3d(0, 0, 0);
+    filter: blur(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.015) translate3d(0, 0, 0);
+    filter: blur(22px);
+  }
+}
+
+.rainbow-led-frame {
+  position: absolute;
+  inset: 0px;
+  border-radius: 6px;
+  padding: 2.5px;
+  background: linear-gradient(90deg, #ff0055, #ff7700, #ffea00, #00ff66, #00f0ff, #3b82f6, #a855f7, #ff00aa, #ff0055);
+  background-size: 250% 100%;
+  animation: led-chase 0.9s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.85), 0 0 24px rgba(255, 0, 128, 0.7);
+  pointer-events: none;
+  z-index: 30;
+}
+
+@keyframes led-chase {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 250% 0%;
+  }
+}
+
+@keyframes ambient-pulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.preview-bubble-glow {
+  animation: bubble-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes bubble-pulse {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes float-ambient {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes logo-glow {
+  0%, 100% { 
+    filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.6)) drop-shadow(0 0 28px rgba(147, 51, 234, 0.35)); 
+  }
+  50% { 
+    filter: drop-shadow(0 0 22px rgba(192, 132, 252, 0.85)) drop-shadow(0 0 40px rgba(168, 85, 247, 0.5)); 
+  }
+}
+
+@keyframes bounce-subtle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.96); }
+}
+
+@keyframes score-float-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -15px) scale(1.15);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -45px) scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -65px) scale(0.95);
+  }
+}
+
+@keyframes praise-impact {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-4deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.15) rotate(1deg);
+  }
+  65% {
+    transform: scale(0.98) rotate(0deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes praise-glow-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 10px currentColor);
+  }
+  50% {
+    filter: drop-shadow(0 0 20px currentColor);
+  }
+}
+
+.animate-score-float {
+  animation: score-float-rise 1.1s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.animate-praise-impact {
+  animation: praise-impact 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+.animate-praise-glow {
+  animation: praise-glow-pulse 1.2s ease-in-out infinite;
+}
+
+.animate-shake {
+  animation: shake 0.25s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.animate-block-pop {
+  animation: block-pop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+.animate-flash-clear {
+  animation: flash-clear 0.35s ease-out both;
+}
+
+.animate-float-ambient {
+  animation: float-ambient 5s ease-in-out infinite;
+}
+
+.animate-logo-glow {
+  animation: logo-glow 3s ease-in-out infinite;
+}
+
+/* Premium crisp panels and UI elements */
+.glass-panel {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-panel {
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transform: translateZ(0);
+  }
+}
+
+.glass-button {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateZ(0);
+}
+
+.glass-button:active {
+  transform: scale(0.96) translateZ(0);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+}
+
+/* Ensure monospace numerals are aligned and crisp */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cyber Synthwave Grid Background */
+.cyber-grid-floor {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(to right, rgba(168, 85, 247, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(168, 85, 247, 0.18) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at 50% 60%, black 20%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 60%, black 20%, transparent 80%);
+  pointer-events: none;
+}
+
+/* Crystal Gem Beveled Futuristic Button */
+.crystal-button {
+  position: relative;
+  background: linear-gradient(180deg, rgba(30, 20, 60, 0.9) 0%, rgba(15, 10, 35, 0.95) 100%);
+  border: 1.5px solid rgba(192, 132, 252, 0.65);
+  box-shadow: 
+    0 0 16px rgba(168, 85, 247, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -2px 4px rgba(147, 51, 234, 0.4);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.crystal-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.crystal-button::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(135deg, rgba(216, 180, 254, 0.6) 0%, transparent 40%, transparent 60%, rgba(192, 132, 252, 0.5) 100%);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.crystal-button:active {
+  transform: scale(0.96);
+  box-shadow: 
+    0 0 8px rgba(168, 85, 247, 0.5),
+    inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* Mobile responsive container rules */
+.game-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.tray-block-scale {
+  transform: scale(0.42);
+}
+@media (min-width: 640px) {
+  .tray-block-scale {
+    transform: scale(0.55);
+  }
+}
+
+/* =========================================================================
+   Çizgi Patlaması: Blok Renginde 0.20s Parlayan Hat Ekranı
+   ========================================================================= */
+
+@keyframes line-flash-screen {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.animate-line-flash-screen {
+  animation: line-flash-screen 0.25s ease-out forwards;
+}
+
+/* 3x8 Combo Wave Sparkles & Animations */
+.combo-sparkle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background-color: #fef08a;
+  border-radius: 50%;
+  box-shadow: 0 0 10px 3px rgba(253, 224, 71, 0.95), 0 0 4px 1px #ffffff;
+  pointer-events: none;
+}
+
+@keyframes bounce-subtle {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.04);
+  }
+}
+
+.animate-bounce-subtle {
+  animation: bounce-subtle 1.2s ease-in-out infinite;
+}
+
+@keyframes combo-cell-pop {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  75% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-combo-cell-pop {
+  animation: combo-cell-pop 0.16s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Blok Yerleştirme: Çok hafif, neredeyse hissedilen mikro oturma hareketi */
+@keyframes block-land-pop {
+  0% {
+    transform: translate3d(0, -1.5px, 0) scale(1.008, 1.008);
+    opacity: 0.96;
+  }
+  50% {
+    transform: translate3d(0, 0.5px, 0) scale(1.004, 0.993);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    opacity: 1;
+  }
+}
+
+.animate-block-land {
+  animation: block-land-pop 0.14s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+  transform-origin: center bottom;
+}
+
+/* Yeni 3 Blok Gelme Animasyonu (Her 3 blok yerleştirildiğinde yeni gelen 3 bloğun akıcı, zıplayarak gelme animasyonu) */
+@keyframes tray-block-spawn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(28px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08) translateY(-4px);
+  }
+  80% {
+    transform: scale(0.96) translateY(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-tray-spawn {
+  animation: tray-block-spawn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Roket veya Dalga Çarpmasıyla Blok Parçalanması / Yok Olması */
+@keyframes cell-rocket-disintegrate {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    filter: brightness(1.7);
+  }
+  40% {
+    transform: scale(1.12);
+    opacity: 0.95;
+    filter: brightness(2.2);
+  }
+  100% {
+    transform: scale(0.1);
+    opacity: 0;
+    filter: brightness(3);
+  }
+}
+
+.animate-cell-rocket-disintegrate {
+  animation: cell-rocket-disintegrate 0.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* Oyun Başlangıcında Ekranı Dolduran Blokların İçe Çökmesi (Madde 2) */
+@keyframes cell-inward-collapse {
+  0% {
+    transform: scale(1);
+    filter: brightness(1.2);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.65);
+    filter: brightness(1.4);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(0);
+    filter: brightness(1.8);
+    opacity: 0;
+  }
+}
+
+.animate-cell-implode {
+  animation: cell-inward-collapse 0.28s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* Roket Patlama Animasyonları (Uzay Mekiği 8x1 / 1x8 Alan Süpürme) */
+@keyframes rocket-sweep-row {
+  0% {
+    transform: translateX(-220%);
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(960%);
+    opacity: 0;
+  }
+}
+
+.animate-rocket-row {
+  left: 0;
+  animation: rocket-sweep-row 0.42s linear forwards;
+}
+
+@keyframes rocket-sweep-col {
+  0% {
+    transform: translateY(-220%);
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(960%);
+    opacity: 0;
+  }
+}
+
+.animate-rocket-col {
+  top: 0;
+  animation: rocket-sweep-col 0.42s linear forwards;
+}
+
+/* Roket veya Meteorun Geçtiği Patlama Alanı Arka Planı (Vurgulu ve Canlı Renk, Aşınarak Temizlenir) */
+@keyframes track-sweep-fade {
+  0% {
+    opacity: 0.95;
+  }
+  40% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-track-sweep-fade {
+  animation: track-sweep-fade 0.40s ease-out forwards;
+}
+
+/* Kahverengimsi Gri Meteor Patlama Animasyonları (Göktaşı 8x1 / 1x8 Alan Süpürme) */
+@keyframes meteor-sweep-row {
+  0% {
+    transform: translateX(-220%);
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(960%);
+    opacity: 0;
+  }
+}
+
+.animate-meteor-row {
+  left: 0;
+  animation: meteor-sweep-row 0.38s linear forwards;
+}
+
+@keyframes meteor-sweep-col {
+  0% {
+    transform: translateY(-220%);
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(960%);
+    opacity: 0;
+  }
+}
+
+.animate-meteor-col {
+  top: 0;
+  animation: meteor-sweep-col 0.38s linear forwards;
+}
+
+@keyframes meteor-rock-tumble {
+  0% {
+    transform: rotate(-3deg) scale(1);
+  }
+  50% {
+    transform: rotate(4deg) scale(1.04);
+  }
+  100% {
+    transform: rotate(-2deg) scale(0.98);
+  }
+}
+
+.animate-meteor-tumble {
+  animation: meteor-rock-tumble 0.12s ease-in-out infinite alternate;
+}
+
+/* Roket Alev Titreme ve Çıkış Animasyonları */
+@keyframes rocket-flame-main-anim {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scaleX(1.18) scaleY(0.92);
+    opacity: 1;
+  }
+}
+
+.animate-rocket-flame-main {
+  transform-origin: 30px 64px;
+  animation: rocket-flame-main-anim 0.08s ease-in-out infinite alternate;
+}
+
+@keyframes rocket-flame-booster-anim {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scaleX(1.22) scaleY(0.88);
+    opacity: 1;
+  }
+}
+
+.animate-rocket-flame-top {
+  transform-origin: 18px 37px;
+  animation: rocket-flame-booster-anim 0.09s ease-in-out infinite alternate;
+}
+
+.animate-rocket-flame-bottom {
+  transform-origin: 18px 90px;
+  animation: rocket-flame-booster-anim 0.07s ease-in-out infinite alternate;
+}
+
+/* Rokete Birleşik Kıvılcım & Parçacık Animasyonları */
+@keyframes rocket-sparks-fast {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(-5px, -0.8px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-10px, 0.8px) scale(0.92);
+    opacity: 0.85;
+  }
+}
+
+.animate-rocket-sparks-fast {
+  transform-origin: -95px 64px;
+  animation: rocket-sparks-fast 0.07s linear infinite alternate;
+}
+
+@keyframes rocket-needle-streak {
+  0% {
+    transform: scaleX(0.9) translateX(0px);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scaleX(1.18) translateX(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1.32) translateX(-14px);
+    opacity: 0.85;
+  }
+}
+
+.animate-rocket-needle-streak {
+  transform-origin: -95px 64px;
+  animation: rocket-needle-streak 0.08s ease-out infinite alternate;
+}
+
+@keyframes rocket-ember-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.animate-rocket-ember-twinkle {
+  animation: rocket-ember-twinkle 0.1s ease-in-out infinite alternate;
+}
+
+/* Tahtanın etrafında dolanan akıcı tema ışığı */
+@keyframes board-orbit-beam {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-board-orbit {
+  animation: board-orbit-beam 3.5s linear infinite;
+  will-change: transform;
+}
+
+/* ===================================================
+   3D BLOCK BLAST PATLAMA VE PARÇALANMA ANİMASYONLARI
+   =================================================== */
+
+@keyframes blast-cell-trigger {
+  0% {
+    opacity: 1;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-blast-trigger {
+  animation: blast-cell-trigger 0.01s forwards;
+  will-change: opacity, transform;
+}
+
+/* 1. Merkez Beyaz Flaş */
+@keyframes blast-flash-expand {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  30% {
+    transform: scale(1.15);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.animate-blast-flash {
+  animation: blast-flash-expand 0.22s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+/* 2. Dairesel Halka Şok Dalgası */
+@keyframes blast-ring-expand {
+  0% {
+    transform: scale(0.35);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.animate-blast-ring {
+  animation: blast-ring-expand 0.34s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* 3. 4 Adet 3D Mini Küp Parçacığı (Köşelere Doğru Fırlama) */
+@keyframes blast-shard-tl {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-125%, -125%) scale(0.25) rotate(-55deg);
+    opacity: 0;
+  }
+}
+
+.animate-shard-tl {
+  animation: blast-shard-tl 0.36s cubic-bezier(0.15, 0.88, 0.35, 1.15) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes blast-shard-tr {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(125%, -125%) scale(0.25) rotate(55deg);
+    opacity: 0;
+  }
+}
+
+.animate-shard-tr {
+  animation: blast-shard-tr 0.36s cubic-bezier(0.15, 0.88, 0.35, 1.15) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes blast-shard-bl {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-125%, 125%) scale(0.25) rotate(-55deg);
+    opacity: 0;
+  }
+}
+
+.animate-shard-bl {
+  animation: blast-shard-bl 0.36s cubic-bezier(0.15, 0.88, 0.35, 1.15) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes blast-shard-br {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(125%, 125%) scale(0.25) rotate(55deg);
+    opacity: 0;
+  }
+}
+
+.animate-shard-br {
+  animation: blast-shard-br 0.36s cubic-bezier(0.15, 0.88, 0.35, 1.15) forwards;
+  will-change: transform, opacity;
+}
+
+/* 4. Merkez Parlayan 4 Köşeli Yıldız Parıltısı */
+@keyframes blast-star-burst {
+  0% {
+    transform: scale(0.2) rotate(0deg);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.35) rotate(90deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+.animate-blast-star {
+  animation: blast-star-burst 0.35s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+/* 5. Hat Enerji Işını (Yatay ve Dikey) */
+@keyframes blast-line-streak-h {
+  0% {
+    transform: scaleX(0.15);
+    opacity: 0.95;
+  }
+  40% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.animate-blast-line-h {
+  animation: blast-line-streak-h 0.32s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes blast-line-streak-v {
+  0% {
+    transform: scaleY(0.15);
+    opacity: 0.95;
+  }
+  40% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+.animate-blast-line-v {
+  animation: blast-line-streak-v 0.32s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+/* =========================================================================
+   3 ADIMLI BLOK PATLAMA, BÖLÜNME VE DÖKÜLME ANİMASYONU (GÖRSEL 1, 2 VE 3)
+   1. Adım: Bloklar sırası ile hızlıca dönüp havaya fırlayacak (Görsel 1)
+   2. Adım: Havada görsel 2'deki gibi mini 3D küplere bölünecek (Görsel 2)
+   3. Adım: Bölünen küpler yukarıdan aşağıya doğru hızlıca dökülüp yok olacak (Görsel 3)
+   ========================================================================= */
+
+@keyframes block-step1-pop-spin {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.18, 0.88, 0.32, 1.25);
+  }
+  65% {
+    /* 1. GÖRSEL: Havaya fırlama, yükselme ve belirgin eğim/dönüş */
+    transform: translate3d(var(--drift-x, 0px), var(--jump-y, -36px), 0) rotate(var(--pop-rot, 22deg)) scale(1.15);
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  96% {
+    transform: translate3d(var(--drift-x, 0px), var(--jump-y, -38px), 0) rotate(var(--pop-rot, 22deg)) scale(1.18);
+    opacity: 1;
+  }
+  100% {
+    /* Tepe noktasında tam bölünme anında kaybolur */
+    transform: translate3d(var(--drift-x, 0px), var(--jump-y, -38px), 0) rotate(var(--pop-rot, 22deg)) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.animate-block-step1-pop-spin {
+  animation: block-step1-pop-spin 0.20s forwards;
+  will-change: transform, opacity;
+}
+
+/* =========================================================================
+   GECE MAVİSİ: TEK PARÇA GERÇEK PATLAMA ANİMASYONU
+   - HİÇBİR ŞEKİLDE BÖLÜNME YOK (2'ye, 4'e veya parçalara KESİNLİKLE AYRILMAZ!)
+   - Blok tek parça ve bir bütün olarak kalır.
+   - Ekrandan aşağı düşmez!
+   - Blok merkezinde yüksek enerjiyle genleşir (patlama darbesi), parıldayan şok
+     dalgası ve kıvılcımlarla havada ışığa dönüşerek erir/yok olur.
+   ========================================================================= */
+
+@keyframes night-blue-whole-blast {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+    filter: brightness(1.1);
+  }
+  18% {
+    /* Patlama anı: Blok tek parça halinde genleşir ve parıldayan flaş yayar */
+    transform: translate3d(0, 0, 0) scale(1.22);
+    opacity: 1;
+    filter: brightness(1.85) drop-shadow(0 0 16px rgba(255, 255, 255, 0.9));
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  45% {
+    /* Şok dalgası zirvesi: Bütün blok hafifçe süzülür ve parıldamaya devam eder */
+    transform: translate3d(0, 0, 0) scale(1.28);
+    opacity: 0.95;
+    filter: brightness(1.4) drop-shadow(0 0 12px currentColor);
+    animation-timing-function: ease-out;
+  }
+  75% {
+    /* Patlama dağılırken blok yerinde akıcı şekilde eriyip ışığa dönüşür */
+    transform: translate3d(0, 0, 0) scale(1.36);
+    opacity: 0.55;
+    filter: brightness(1.2) blur(1px);
+  }
+  100% {
+    /* Tamamen havada eriyip yok olur */
+    transform: translate3d(0, 0, 0) scale(1.44);
+    opacity: 0;
+    filter: brightness(1) blur(3px);
+  }
+}
+
+.animate-night-blue-whole-blast {
+  animation: night-blue-whole-blast 0.44s forwards;
+  will-change: transform, opacity, filter;
+}
+
+/* Patlama kıvılcımlarının merkezden dışa 360 derece saçılışı */
+@keyframes explosion-spark-burst {
+  0% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0) rotate(45deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(calc(var(--spark-x, 0px) * 0.4), calc(var(--spark-y, 0px) * 0.4), 0) scale(1.2) rotate(90deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(var(--spark-x, 0px), var(--spark-y, 0px), 0) scale(0.2) rotate(180deg);
+  }
+}
+
+.animate-explosion-spark-burst {
+  animation: explosion-spark-burst 0.42s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes real-explosion-scatter {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.96);
+    opacity: 1;
+    filter: brightness(1.6);
+  }
+  16% {
+    /* Patlama anı: Dışa doğru yüksek ivmeyle radyal saçılma ve dönme */
+    transform: translate3d(calc(var(--scatter-x, 0px) * 0.45), calc(var(--scatter-y, 0px) * 0.45), 0) rotate(calc(var(--cube-spin, 0deg) * 0.4)) scale(1.12);
+    opacity: 1;
+    filter: brightness(1.3);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  50% {
+    /* Patlama parçaları birbirinden daha da uzaklaşarak dağılır (asla iç içe girmez) */
+    transform: translate3d(calc(var(--scatter-x, 0px) * 0.85), calc(var(--scatter-y, 0px) * 0.85), 0) rotate(calc(var(--cube-spin, 0deg) * 0.8)) scale(0.95);
+    opacity: 0.95;
+    filter: brightness(1);
+    animation-timing-function: ease-out;
+  }
+  80% {
+    /* Havadaki parçalar eriyerek küçülür */
+    transform: translate3d(var(--scatter-x, 0px), var(--scatter-y, 0px), 0) rotate(var(--cube-spin, 0deg)) scale(0.68);
+    opacity: 0.6;
+  }
+  100% {
+    /* Tamamen havada dağılarak yok olur */
+    transform: translate3d(calc(var(--scatter-x, 0px) * 1.15), calc(var(--scatter-y, 0px) * 1.15), 0) rotate(calc(var(--cube-spin, 0deg) * 1.25)) scale(0.15);
+    opacity: 0;
+  }
+}
+
+.animate-real-explosion-scatter {
+  animation: real-explosion-scatter 0.46s forwards;
+  will-change: transform, opacity, filter;
+}
+
+/* Patlama merkezi şok dalgası halkası */
+@keyframes real-explosion-shockwave {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.5);
+    opacity: 0;
+  }
+}
+
+.animate-real-explosion-shockwave {
+  animation: real-explosion-shockwave 0.35s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+/* Gece Mavisi Yatay Patlama: Dikey uzaklıkları kısılmış, hızlandırılmış ve su gibi akıcı dökülüş */
+@keyframes block-pop-and-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.25, 0.5, 0.45, 0.95);
+  }
+  16% {
+    /* KULLANICI İSTEĞİ: Blokların dikey uzaklıkları kısıldı, derli toplu kavis */
+    transform: translate3d(var(--drift-x, 0px), var(--jump-y, -32px), 0) rotate(var(--drift-rot, 0deg));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.32, 0.08, 0.5, 0.95);
+  }
+  28% {
+    /* Tepe noktasından pürüzsüz hızlanarak dökülüşe geçiş */
+    transform: translate3d(var(--drift-x, 0px), calc(var(--jump-y, -32px) + 26px), 0) rotate(var(--drift-rot, 0deg));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.72, 0.65);
+  }
+  68% {
+    /* Ekranın alt sınırına doğru telaşsız, pürüzsüz su akışı */
+    transform: translate3d(var(--drift-x, 0px), 400px, 0) rotate(var(--drift-rot, 0deg));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.8, 0.85);
+  }
+  100% {
+    /* Ekrandan aşağıya pürüzsüz, kasma ve frenleme yapmadan çıkış (asla küçülmez) */
+    transform: translate3d(var(--drift-x, 0px), 660px, 0) rotate(var(--drift-rot, 0deg));
+    opacity: 0;
+  }
+}
+
+.animate-block-pop-and-fall {
+  animation: block-pop-and-fall 0.70s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Gece Mavisi Dikey Patlama:
+   1. Dikey fırlama ve gerçekçi patlama dağılımı korundu (KULLANICI: "DİKEY GÜZEL").
+   2. Hızlandırılmış akıcı dökülüş.
+*/
+@keyframes block-pop-and-fall-vertical {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.18, 0.9, 0.32, 1);
+  }
+  12% {
+    /* Gerçekçi patlama dağılımı kısmı seri gerçekleşir */
+    transform: translate3d(var(--drift-x, 0px), var(--jump-y, -14px), 0) rotate(var(--drift-rot, 0deg));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.32, 0.08, 0.5, 0.95);
+  }
+  26% {
+    /* Duraksamadan, sakin su ivmesiyle dökülüşe geçiş */
+    transform: translate3d(var(--drift-x, 0px), calc(var(--jump-y, -14px) + 26px), 0) rotate(var(--drift-rot, 0deg));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.72, 0.65);
+  }
+  68% {
+    /* Dağılım formunu koruyarak su gibi tahtadan aşağıya süzülüş */
+    transform: translate3d(var(--drift-x, 0px), 400px, 0) rotate(var(--drift-rot, 0deg));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.38, 0, 0.8, 0.85);
+  }
+  100% {
+    /* Ekrandan tamamen aşağıya takılmasız ve kasmadan dökülür (asla küçülmez) */
+    transform: translate3d(var(--drift-x, 0px), 660px, 0) rotate(var(--drift-rot, 0deg));
+    opacity: 0;
+  }
+}
+
+.animate-block-pop-and-fall-vertical {
+  animation: block-pop-and-fall-vertical 0.70s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@keyframes mini-cube-shatter-fall {
+  0% {
+    /* Başlangıçta ana blok henüz bölünmedi */
+    transform: translate3d(var(--drift-x, 0px), var(--jump-y, -38px), 0) rotate(var(--pop-rot, 22deg)) scale(0.9);
+    opacity: 0;
+  }
+  1% {
+    transform: translate3d(var(--drift-x, 0px), var(--jump-y, -38px), 0) rotate(var(--pop-rot, 22deg)) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1.25);
+  }
+  18% {
+    /* 2. GÖRSEL: Havada 4 mini 3D küpe bölünme ve dışa doğru açılma */
+    transform: translate3d(calc(var(--drift-x, 0px) + var(--scatter-x, 0px)), calc(var(--jump-y, -38px) + var(--scatter-y, 0px)), 0) rotate(calc(var(--pop-rot, 22deg) + var(--cube-spin, 25deg))) scale(1.08);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.75, 0.9);
+  }
+  50% {
+    /* Yerçekimiyle aşağıya dökülüş başlangıcı */
+    transform: translate3d(calc(var(--drift-x, 0px) + var(--scatter-x, 0px) * 1.25), calc(var(--jump-y, -38px) + var(--scatter-y, 0px) + 55px), 0) rotate(calc(var(--pop-rot, 22deg) + var(--cube-spin, 25deg) * 1.4)) scale(0.95);
+    opacity: 1;
+  }
+  80% {
+    /* 3. GÖRSEL: Hızlıca dökülüp sönme */
+    transform: translate3d(calc(var(--drift-x, 0px) + var(--scatter-x, 0px) * 1.45), calc(var(--jump-y, -38px) + var(--scatter-y, 0px) + 125px), 0) rotate(calc(var(--pop-rot, 22deg) + var(--cube-spin, 25deg) * 1.8)) scale(0.65);
+    opacity: 0.7;
+  }
+  100% {
+    /* Ekrandan aşağıya tamamen yok oluş */
+    transform: translate3d(calc(var(--drift-x, 0px) + var(--scatter-x, 0px) * 1.6), calc(var(--jump-y, -38px) + var(--scatter-y, 0px) + 195px), 0) rotate(calc(var(--pop-rot, 22deg) + var(--cube-spin, 25deg) * 2.2)) scale(0.1);
+    opacity: 0;
+  }
+}
+
+.animate-mini-cube-shatter-fall {
+  animation: mini-cube-shatter-fall 0.44s forwards;
+  will-change: transform, opacity;
+}
+
+/* =========================================================================
+   NANE YEŞİLİ (MINT): 4K ZÜMRÜT & YEŞİM TAŞI KRİSTAL PATLAMASI
+   1. Blok kabararak parlar ve 60 FPS GPU şok dalgası halkası yayar
+   2. Fasetli kristal elmaslar yıldız patlamasıyla dışarıya fırlar (sıfır kasma)
+   3. 4 uçlu elmas yıldız ışıltıları ve kristal merkez parlamasıyla akıcı kaybolur
+   ========================================================================= */
+
+@keyframes mint-crystal-core-pop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(0, 0, 0) scale(1.14);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.22);
+    opacity: 0;
+  }
+}
+
+.animate-mint-crystal-core-pop {
+  animation: mint-crystal-core-pop 0.14s ease-out forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+@keyframes mint-crystal-shockwave {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.2);
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(2.0);
+    opacity: 0;
+  }
+}
+
+.animate-mint-crystal-shockwave {
+  animation: mint-crystal-shockwave 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+@keyframes mint-jewel-burst {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    transform: translate3d(calc(var(--shard-x, 0px) * 0.7), calc(var(--shard-y, 0px) * 0.7), 0) scale(1.1) rotate(calc(var(--shard-rot, 35deg) * 0.5));
+    opacity: 1;
+  }
+  48% {
+    transform: translate3d(var(--shard-x, 0px), var(--shard-y, 0px), 0) scale(1) rotate(var(--shard-rot, 35deg));
+    opacity: 1;
+  }
+  75% {
+    transform: translate3d(calc(var(--shard-x, 0px) * 1.25), calc(var(--shard-y, 0px) * 1.25 + 16px), 0) scale(0.7) rotate(calc(var(--shard-rot, 35deg) * 1.4));
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(calc(var(--shard-x, 0px) * 1.35), calc(var(--shard-y, 0px) * 1.35 + 34px), 0) scale(0.2) rotate(calc(var(--shard-rot, 35deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+.animate-mint-jewel-burst {
+  animation: mint-jewel-burst 0.50s ease-out forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+@keyframes mint-spark-twinkle {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  28% {
+    transform: translate3d(calc(var(--spark-x, 0px) * 0.6), calc(var(--spark-y, 0px) * 0.6), 0) scale(1.25) rotate(var(--spark-rot, 45deg));
+    opacity: 1;
+  }
+  65% {
+    transform: translate3d(var(--spark-x, 0px), var(--spark-y, 0px), 0) scale(0.95) rotate(calc(var(--spark-rot, 45deg) + 45deg));
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(var(--spark-x, 0px) * 1.2), calc(var(--spark-y, 0px) * 1.2), 0) scale(0) rotate(calc(var(--spark-rot, 45deg) + 90deg));
+    opacity: 0;
+  }
+}
+
+.animate-mint-spark-twinkle {
+  animation: mint-spark-twinkle 0.42s ease-out forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+@keyframes mint-center-glint {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  28% {
+    transform: translate3d(-50%, -50%, 0) scale(1.4) rotate(45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(0.2) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+.animate-mint-center-glint {
+  animation: mint-center-glint 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+@keyframes jade-laser-beam-h {
+  0% {
+    transform: translate3d(0, 0, 0) scaleY(0.1) scaleX(0.2);
+    opacity: 0;
+  }
+  25% {
+    transform: translate3d(0, 0, 0) scaleY(1.3) scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scaleY(0) scaleX(1);
+    opacity: 0;
+  }
+}
+
+.animate-jade-laser-h {
+  animation: jade-laser-beam-h 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+@keyframes jade-laser-beam-v {
+  0% {
+    transform: translate3d(0, 0, 0) scaleX(0.1) scaleY(0.2);
+    opacity: 0;
+  }
+  25% {
+    transform: translate3d(0, 0, 0) scaleX(1.3) scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scaleX(0) scaleY(1);
+    opacity: 0;
+  }
+}
+
+.animate-jade-laser-v {
+  animation: jade-laser-beam-v 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+/* =========================================================================
+   KUZEY IŞIKLARI (CYAN / AURORA BOREALIS - VAY BEE!):
+   1. Canlı Dalgalanan Aurora Işık Perdesi Ön İzleme Dalgası
+   2. Hücre arkası dönen Polar Korona Yıldız Aurası
+   3. Hatlar boyunca yayılan devasa Göksel Aurora Plazma Işını
+   4. Çift Halka Polar Şok Dalgası ve Süpernova Çekirdek Patlaması
+   5. 8 Yönlü Fasetli Prizmatik Kristal Elmaslar
+   6. Göğe süzülen 4 uçlu Kutup Yıldızı Dansı (✦) ve 8 uçlu Merkez Yıldız Parıltısı
+   ========================================================================= */
+
+@keyframes aurora-dock-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-aurora-dock-shimmer {
+  animation: aurora-dock-shimmer 6s ease-in-out infinite;
+  will-change: background-position;
+}
+
+/* Ön İzleme Hat Dalgası: Canlı Akışkan Kuzey Işıkları Dalgası */
+@keyframes aurora-curtain-flow {
+  0% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 10px rgba(6,182,212,0.6));
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: drop-shadow(0 0 18px rgba(16,185,129,0.7)) drop-shadow(0 0 8px rgba(244,63,94,0.5));
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 14px rgba(6,182,212,0.85)) drop-shadow(0 0 26px rgba(52,211,153,0.6));
+  }
+}
+
+.animate-aurora-curtain-preview {
+  animation: aurora-curtain-flow 2.8s ease-in-out infinite;
+  background-size: 250% 250% !important;
+  will-change: background-position, filter;
+}
+
+/* Ön İzleme Canlı Dalgalanan Perde */
+@keyframes aurora-wave-undulate {
+  0% {
+    transform: scaleY(0.92) translateY(1px);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scaleY(1.3) translateY(-2.5px);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.92) translateY(1px);
+    opacity: 0.85;
+  }
+}
+
+.animate-aurora-wave-undulate {
+  animation: aurora-wave-undulate 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Kutup Işığı Manyetik Fener Parıltısı */
+@keyframes aurora-beacon-pulse {
+  0% {
+    transform: scale(0.85) rotate(0deg);
+    opacity: 0.75;
+    filter: drop-shadow(0 0 6px #00f2fe);
+  }
+  50% {
+    transform: scale(1.3) rotate(180deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 18px #ffffff) drop-shadow(0 0 30px #34d399) drop-shadow(0 0 45px #f43f5e);
+  }
+  100% {
+    transform: scale(0.85) rotate(360deg);
+    opacity: 0.75;
+    filter: drop-shadow(0 0 6px #00f2fe);
+  }
+}
+
+.animate-aurora-beacon-pulse {
+  animation: aurora-beacon-pulse 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Ön İzleme Hücre Aurası: Dönen Polar Korona Işığı */
+@keyframes aurora-corona-spin {
+  0% {
+    transform: scale(0.95) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.18) rotate(180deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.95) rotate(360deg);
+    opacity: 0.85;
+  }
+}
+
+.animate-aurora-corona-preview {
+  animation: aurora-corona-spin 4s linear infinite;
+  will-change: transform, opacity;
+}
+
+
+
+/* Blok Çekirdek Patlaması: GÖKSEL KUTUP IŞIĞI SÜZÜLÜŞÜ (AŞAĞI DÜŞMEZ! GÖKYÜZÜNE SÜZÜLÜR VE SAF IŞIĞA DÖNÜŞÜR) */
+@keyframes aurora-celestial-ascension {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  20% {
+    transform: translate3d(var(--ascend-drift, 0px), -14px, 0) scale(1.26) rotate(var(--ascend-rot, 3deg));
+    opacity: 1;
+    filter: brightness(2.2) drop-shadow(0 0 18px #ffffff) drop-shadow(0 0 35px #00f2fe) drop-shadow(0 0 50px #34d399);
+  }
+  55% {
+    transform: translate3d(calc(var(--ascend-drift, 0px) * 1.4), -48px, 0) scale(1.38) rotate(calc(var(--ascend-rot, 3deg) * 1.5));
+    opacity: 0.88;
+    filter: brightness(2.6) drop-shadow(0 0 28px #38bdf8);
+  }
+  100% {
+    transform: translate3d(calc(var(--ascend-drift, 0px) * 1.8), -80px, 0) scale(0.35) rotate(calc(var(--ascend-rot, 3deg) * 2));
+    opacity: 0;
+    filter: brightness(3.2);
+  }
+}
+
+.animate-aurora-celestial-ascension {
+  animation: aurora-celestial-ascension 0.48s cubic-bezier(0.12, 0.95, 0.26, 1) forwards;
+  will-change: transform, opacity, filter;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+/* Hücre Altından Göğe Fırlayan Aurora Plazma Sütunu */
+@keyframes aurora-plasma-pillar {
+  0% {
+    transform: scaleY(0) scaleX(0.4);
+    opacity: 0;
+  }
+  25% {
+    transform: scaleY(1.5) scaleX(1);
+    opacity: 0.95;
+    filter: drop-shadow(0 0 12px #00f2fe) drop-shadow(0 0 24px #34d399);
+  }
+  100% {
+    transform: scaleY(2.4) scaleX(0.15);
+    opacity: 0;
+  }
+}
+
+.animate-aurora-plasma-pillar {
+  animation: aurora-plasma-pillar 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  transform-origin: bottom center;
+}
+
+/* Çift Halka Polar Şok Dalgası */
+@keyframes aurora-dual-shockwave {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.2);
+    opacity: 1;
+    border-width: 3px;
+  }
+  30% {
+    opacity: 1;
+    border-width: 2.5px;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(2.4);
+    opacity: 0;
+    border-width: 0.5px;
+  }
+}
+
+.animate-aurora-dual-shockwave {
+  animation: aurora-dual-shockwave 0.42s cubic-bezier(0.14, 1, 0.28, 1) forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+/* İkinci Dış Halka Aurora Plazma Dalgası */
+@keyframes aurora-outer-plasma-ring {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.3);
+    opacity: 0.9;
+  }
+  40% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.animate-aurora-outer-plasma-ring {
+  animation: aurora-outer-plasma-ring 0.46s cubic-bezier(0.14, 1, 0.28, 1) forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+/* 8 Yönlü Fasetli Prizmatik Kristal Fırlayışı */
+@keyframes aurora-jewel-burst-8 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.25) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    transform: translate3d(calc(var(--shard-x, 0px) * 0.75), calc(var(--shard-y, 0px) * 0.75), 0) scale(1.22) rotate(calc(var(--shard-rot, 35deg) * 0.5));
+    opacity: 1;
+    filter: drop-shadow(0 0 6px #ffffff);
+  }
+  45% {
+    transform: translate3d(var(--shard-x, 0px), var(--shard-y, 0px), 0) scale(1) rotate(var(--shard-rot, 35deg));
+    opacity: 1;
+  }
+  75% {
+    transform: translate3d(calc(var(--shard-x, 0px) * 1.3), calc(var(--shard-y, 0px) * 1.3 + 12px), 0) scale(0.72) rotate(calc(var(--shard-rot, 35deg) * 1.35));
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(var(--shard-x, 0px) * 1.45), calc(var(--shard-y, 0px) * 1.45 + 26px), 0) scale(0.15) rotate(calc(var(--shard-rot, 35deg) * 1.8));
+    opacity: 0;
+  }
+}
+
+.animate-aurora-jewel-burst-8 {
+  animation: aurora-jewel-burst-8 0.54s ease-out forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+/* Kutup Yıldızlarının Göğe Süzülerek Dans Edişi (✦) */
+@keyframes aurora-polar-star-dance {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  22% {
+    transform: translate3d(calc(var(--spark-x, 0px) * 0.5), calc(var(--spark-y, 0px) * 0.5 - 12px), 0) scale(1.4) rotate(var(--spark-rot, 45deg));
+    opacity: 1;
+    filter: drop-shadow(0 0 10px #ffffff) drop-shadow(0 0 16px #4ec3e0);
+  }
+  60% {
+    transform: translate3d(var(--spark-x, 0px), calc(var(--spark-y, 0px) - 24px), 0) scale(1.05) rotate(calc(var(--spark-rot, 45deg) + 60deg));
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(calc(var(--spark-x, 0px) * 1.25), calc(var(--spark-y, 0px) - 42px), 0) scale(0) rotate(calc(var(--spark-rot, 45deg) + 120deg));
+    opacity: 0;
+  }
+}
+
+.animate-aurora-polar-star-dance {
+  animation: aurora-polar-star-dance 0.52s ease-out forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+/* Merkez 8 Uçlu Süpernova Kutup Yıldızı Parıltısı */
+@keyframes aurora-supernova-glint {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  25% {
+    transform: translate3d(-50%, -50%, 0) scale(1.7) rotate(45deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 24px #00f2fe);
+  }
+  60% {
+    transform: translate3d(-50%, -50%, 0) scale(1.1) rotate(90deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(0.1) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+.animate-aurora-supernova-glint {
+  animation: aurora-supernova-glint 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+/* =========================================================================
+   GÖRSELDEKİ HALE BELİRGİN GEÇİŞ & AŞINMA ANİMASYONU
+   1. Tam blok parıldayarak belirgin şekilde döner, hafif yükselir ve bölünür (0 - 110ms)
+   2. Küpler şerit içinde açılı yerine oturur, yerinde süzülür (65ms - 320ms)
+   3. Yerinde su gibi pürüzsüz eriyerek yok olur (320ms - 440ms)
+   ========================================================================= */
+
+@keyframes block-twist-transition {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  50% {
+    /* Blok hücrenin tam ortasında hafifçe kabarır ve döner (yukarı kaçmaz, ortada kalır) */
+    transform: translate3d(0, -1px, 10px) rotate(calc(var(--start-rot, 16deg) * 0.6)) scale(1.05);
+    opacity: 1;
+    filter: brightness(1.25) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+  }
+  100% {
+    /* Tam ortada açılı yerine geçip bölünür */
+    transform: translate3d(0, -1px, 12px) rotate(var(--start-rot, 16deg)) scale(1.06);
+    opacity: 0;
+  }
+}
+
+.animate-block-twist-transition {
+  animation: block-twist-transition 0.08s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes cubes-formation-flow {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(calc(var(--start-rot, 20deg) * 0.4)) scale(0.75);
+    opacity: 0;
+    filter: brightness(1.35);
+  }
+  22% {
+    /* Görseldeki açılı yerine canlı bir yaylanmayla oturur */
+    transform: translate3d(0, 0, 0) rotate(var(--start-rot, 20deg)) scale(1.1);
+    opacity: 1;
+    filter: brightness(1.15);
+    animation-timing-function: cubic-bezier(0.18, 0.89, 0.32, 1.25);
+  }
+  38% {
+    transform: translate3d(0, 0, 0) rotate(var(--start-rot, 20deg)) scale(1.05);
+    opacity: 1;
+    filter: brightness(1.05);
+  }
+  64% {
+    /* Görseldeki haliyle yerinde belirgin, büyük ve net durup süzülür */
+    transform: translate3d(0, 0, 0) rotate(var(--start-rot, 20deg)) scale(1.05);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  82% {
+    /* Yerinde su gibi akıcı erime */
+    transform: translate3d(0, 0, 0) rotate(calc(var(--start-rot, 20deg) + 5deg)) scale(0.68);
+    opacity: 0.85;
+    filter: brightness(1.25);
+  }
+  100% {
+    /* Pürüzsüzce yok olma */
+    transform: translate3d(0, 0, 0) rotate(calc(var(--start-rot, 20deg) + 12deg)) scale(0);
+    opacity: 0;
+    filter: brightness(1.5);
+  }
+}
+
+.animate-cubes-formation-flow {
+  animation: cubes-formation-flow 0.40s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes sunset-burst-launch {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  50% {
+    /* Havaya fırlama, parıldama ve belirgin açılı dönüş */
+    transform: translate3d(0, -6px, 0) rotate(calc(var(--start-rot, 16deg) * 0.6)) scale(1.15);
+    opacity: 1;
+    filter: brightness(1.35) drop-shadow(0 0 8px rgba(255, 230, 150, 0.8));
+    animation-timing-function: cubic-bezier(0.18, 0.9, 0.3, 1.2);
+  }
+  92% {
+    transform: translate3d(0, -7px, 0) rotate(var(--start-rot, 16deg)) scale(1.18);
+    opacity: 1;
+  }
+  100% {
+    /* Tam tepe noktasında bölünür */
+    transform: translate3d(0, -7px, 0) rotate(var(--start-rot, 16deg)) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.animate-sunset-burst-launch {
+  animation: sunset-burst-launch 0.07s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes sunset-scatter-burst {
+  0% {
+    /* Tepe noktasındaki merkezden fırlayarak geliş başlangıcı */
+    transform: translate3d(0, -5px, 0) rotate(calc(var(--start-rot, 16deg) * 0.4)) scale(0.68);
+    opacity: 0.95;
+    filter: brightness(1.3);
+  }
+  25% {
+    /* Hızlıca fırlayarak görseldeki yerine yaylanır */
+    transform: translate3d(calc(var(--scatter-x, 0px) * 1.08), -2px, 0) rotate(calc(var(--start-rot, 16deg) * 1.08)) scale(1.1);
+    opacity: 1;
+    filter: brightness(1.14);
+    animation-timing-function: cubic-bezier(0.14, 1.15, 0.28, 1.25);
+  }
+  45% {
+    /* Görseldeki haline oturur ve durur */
+    transform: translate3d(var(--scatter-x, 0px), 0, 0) rotate(var(--start-rot, 16deg)) scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  66% {
+    /* Görseldeki haliyle havada net süzülüş */
+    transform: translate3d(var(--scatter-x, 0px), 0, 0) rotate(var(--start-rot, 16deg)) scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  84% {
+    /* Hızlı ve su gibi akıcı erimeye geçiş */
+    transform: translate3d(var(--scatter-x, 0px), 1px, 0) rotate(calc(var(--start-rot, 16deg) + 4deg)) scale(0.78);
+    opacity: 0.85;
+    filter: brightness(1.2);
+  }
+  100% {
+    /* Pürüzsüzce yok oluş */
+    transform: translate3d(var(--scatter-x, 0px), 2px, 0) rotate(calc(var(--start-rot, 16deg) + 8deg)) scale(0.05);
+    opacity: 0;
+    filter: brightness(1.35);
+  }
+}
+
+.animate-sunset-scatter-burst {
+  animation: sunset-scatter-burst 0.26s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* =========================================================================
+   BLOK PATLAMA ANİMASYONU:
+   1. Görseldeki yerine açılır ve birbirinden bağımsız, iç içe olmadan yerleşir (0% - 14%)
+   2. DİREKT 80 DERECE SU GİBİ AKARAK DÖNER (14% - 52%):
+      - 40 derece sonra 40 derece değil; doğrudan TEK HAMLEDE kesintisiz 80 derece döner!
+      - 0deg -> var(--spin-dir, 1) * 80deg
+   3. 80 derece dönüş bittikten SONRA yok olmaya başlar (52% - 100%)
+   ========================================================================= */
+@keyframes blue-lane-cube-wait-erode {
+  0% {
+    /* Başlangıçta hücre merkezinde 0 derece düz yerleşir */
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.92);
+    opacity: 1;
+    filter: brightness(1.2);
+  }
+  14% {
+    /* 1. GÖRSELDEKİ HALİ: Bloklar açılmış, yerinde net ve birbirinden bağımsız durur */
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.0);
+    opacity: 1;
+    filter: brightness(1.08);
+    /* 80 derecelik dönüşün su gibi akması için pürüzsüz akışkan bezier */
+    animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  52% {
+    /* 2. DİREKT 80 DERECE TEK VE AKICI DÖNÜŞ (Doğrudan tek hamlede 80 derece) */
+    transform: translate3d(0, 0, 0) rotate(calc(var(--spin-dir, 1) * 80deg)) scale(1.02);
+    opacity: 1;
+    filter: brightness(1.15);
+    /* Dönüş tamamlandıktan sonra erimeye geçiş */
+    animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
+  }
+  76% {
+    /* 3. DÖNÜŞ BİTTİKTEN SONRA YOK OLUŞ: Dönüş 80 derecede sabit kalarak erir */
+    transform: translate3d(0, 1px, 0) rotate(calc(var(--spin-dir, 1) * 80deg)) scale(0.55);
+    opacity: 0.6;
+    filter: brightness(1.3);
+  }
+  100% {
+    /* Tamamen yok oluş */
+    transform: translate3d(0, 2px, 0) rotate(calc(var(--spin-dir, 1) * 80deg)) scale(0);
+    opacity: 0;
+    filter: brightness(1.4);
+  }
+}
+
+.animate-blue-lane-cube-wait-erode,
+.animate-lane-cube-wait-erode {
+  animation: blue-lane-cube-wait-erode 0.50s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Tahta Zemininde Kalan Yumuşak 3D Gölge */
+@keyframes lane-cube-floor-shadow {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  14% {
+    transform: scale(1.02);
+    opacity: 0.35;
+  }
+  52% {
+    /* 80 derece dönüş boyunca zeminde net gölge */
+    transform: scale(1.0);
+    opacity: 0.28;
+  }
+  76% {
+    transform: scale(0.6);
+    opacity: 0.12;
+  }
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+
+.animate-lane-cube-floor-shadow {
+  animation: lane-cube-floor-shadow 0.50s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes sparkle-float-fade {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  30% {
+    transform: translate3d(2px, -10px, 30px) scale(1.4) rotate(90deg);
+    opacity: 1;
+  }
+  70% {
+    transform: translate3d(4px, -18px, 40px) scale(1) rotate(180deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(6px, -24px, 50px) scale(0) rotate(270deg);
+    opacity: 0;
+  }
+}
+
+.animate-sparkle-float-fade {
+  animation: sparkle-float-fade 0.35s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes spark-dust-linger {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0);
+    opacity: 0;
+  }
+  30% {
+    transform: translate3d(0, 0, 0) scale(1.3);
+    opacity: 0.95;
+  }
+  100% {
+    /* Yerinde sönme */
+    transform: translate3d(0, 0, 0) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes spark-gem-pop-fade {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0);
+    opacity: 0;
+  }
+  25% {
+    transform: translate3d(var(--spark-x, 10px), var(--spark-y, -15px), 0) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(var(--spark-x, 10px) * 1.6), calc(var(--spark-y, -15px) + 35px), 0) scale(0);
+    opacity: 0;
+  }
+}
+
+.animate-spark-gem-pop-fade {
+  animation: spark-gem-pop-fade 0.38s forwards;
+  will-change: transform, opacity;
+}
+
+/* =========================================================================
+   20 ADET KÜP PATLAMA & SAÇILMA SİSTEMİ:
+   1. Başlangıç: Parçalar merkezde çok sık ve birbirine yakın durur
+   2. Yoğunluk: Aradaki mesafe hızla patlayarak açılır (3D fırlama)
+   3. Küçülme/Kaybolma Sırası:
+      - Önce uzaklaşan küçük parçalar (outer: ~650ms)
+      - Ardından orta parçalar (mid: ~780ms)
+      - En son merkezdeki büyük parçalar (core: ~920ms)
+   4. Son Aşama: ~1 saniye içinde tamamen biter ve temiz oyun alanı kalır
+   ========================================================================= */
+
+@keyframes cube-scatter-outer {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.65);
+    opacity: 1;
+    filter: brightness(1.4);
+  }
+  28% {
+    /* Hızla uzağa fırlar, aradaki mesafe anında açılır */
+    transform: translate3d(var(--tx), var(--ty), var(--tz, 50px)) rotate(var(--rot-mid)) scale(1.1);
+    opacity: 1;
+    filter: brightness(1.2);
+    animation-timing-function: cubic-bezier(0.12, 0.95, 0.22, 1.15);
+  }
+  55% {
+    /* Havada süzülür ve İLK OLARAK küçülmeye başlar */
+    transform: translate3d(calc(var(--tx) * 1.05), calc(var(--ty) * 1.05), var(--tz, 50px)) rotate(var(--rot-end)) scale(0.88);
+    opacity: 0.9;
+  }
+  80% {
+    transform: translate3d(calc(var(--tx) * 1.1), calc(var(--ty) * 1.1), var(--tz, 50px)) rotate(calc(var(--rot-end) + 40deg)) scale(0.38);
+    opacity: 0.5;
+    filter: brightness(1.4);
+  }
+  100% {
+    /* En erken yok olan parçalar */
+    transform: translate3d(calc(var(--tx) * 1.12), calc(var(--ty) * 1.12), var(--tz, 50px)) rotate(calc(var(--rot-end) + 70deg)) scale(0);
+    opacity: 0;
+    filter: brightness(1.6);
+  }
+}
+
+.animate-cube-scatter-outer {
+  animation: cube-scatter-outer 0.65s cubic-bezier(0.16, 0.88, 0.25, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes cube-scatter-mid {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85);
+    opacity: 1;
+    filter: brightness(1.35);
+  }
+  26% {
+    transform: translate3d(var(--tx), var(--ty), var(--tz, 60px)) rotate(var(--rot-mid)) scale(1.12);
+    opacity: 1;
+    filter: brightness(1.15);
+    animation-timing-function: cubic-bezier(0.14, 0.92, 0.25, 1.12);
+  }
+  56% {
+    transform: translate3d(calc(var(--tx) * 1.04), calc(var(--ty) * 1.04), var(--tz, 60px)) rotate(var(--rot-end)) scale(1.04);
+    opacity: 1;
+  }
+  78% {
+    /* İkinci sırada küçülür ve erir */
+    transform: translate3d(calc(var(--tx) * 1.08), calc(var(--ty) * 1.08), var(--tz, 60px)) rotate(calc(var(--rot-end) + 35deg)) scale(0.52);
+    opacity: 0.7;
+    filter: brightness(1.3);
+  }
+  100% {
+    transform: translate3d(calc(var(--tx) * 1.1), calc(var(--ty) * 1.1), var(--tz, 60px)) rotate(calc(var(--rot-end) + 60deg)) scale(0);
+    opacity: 0;
+    filter: brightness(1.5);
+  }
+}
+
+.animate-cube-scatter-mid {
+  animation: cube-scatter-mid 0.78s cubic-bezier(0.18, 0.85, 0.28, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes cube-scatter-core {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.9);
+    opacity: 1;
+    filter: brightness(1.3);
+  }
+  24% {
+    /* Merkezde kalır, hafifçe açılarak havaya yükselir */
+    transform: translate3d(var(--tx), var(--ty), var(--tz, 72px)) rotate(var(--rot-mid)) scale(1.16);
+    opacity: 1;
+    filter: brightness(1.1);
+    animation-timing-function: cubic-bezier(0.16, 0.9, 0.28, 1.1);
+  }
+  55% {
+    /* Merkezde net şekilde durup süzülür */
+    transform: translate3d(calc(var(--tx) * 1.02), calc(var(--ty) * 1.02), var(--tz, 72px)) rotate(var(--rot-end)) scale(1.1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  76% {
+    /* Dış parçalar erirken merkezdekiler hala belirgin döner */
+    transform: translate3d(var(--tx), var(--ty), var(--tz, 72px)) rotate(calc(var(--rot-end) + 22deg)) scale(0.96);
+    opacity: 0.95;
+    filter: brightness(1.05);
+  }
+  88% {
+    /* En son küçülmeye geçer */
+    transform: translate3d(var(--tx), var(--ty), var(--tz, 72px)) rotate(calc(var(--rot-end) + 42deg)) scale(0.48);
+    opacity: 0.6;
+    filter: brightness(1.35);
+  }
+  100% {
+    /* Tam 1 saniyeye yakın anda pürüzsüzce yok oluş */
+    transform: translate3d(var(--tx), var(--ty), var(--tz, 72px)) rotate(calc(var(--rot-end) + 65deg)) scale(0);
+    opacity: 0;
+    filter: brightness(1.5);
+  }
+}
+
+.animate-cube-scatter-core {
+  animation: cube-scatter-core 0.92s cubic-bezier(0.2, 0.82, 0.28, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes blast-epicenter-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.animate-blast-epicenter-ring {
+  animation: blast-epicenter-ring 0.35s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes blast-floor-shadow-cluster {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0.7;
+  }
+  30% {
+    transform: translate(-50%, -50%) scale(1.4);
+    opacity: 0.55;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0;
+  }
+}
+
+.animate-blast-floor-shadow-cluster {
+  animation: blast-floor-shadow-cluster 0.85s cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* =========================================================================
+   PATLAMA ÖN İZLEMESİ: EN BÜYÜK MODUNDA SABİT KALAN IŞIK
+   (KULLANICI İSTEĞİ: Patlama ön izlemesindeki ışık en büyük modunda kalsın dursun)
+   ========================================================================= */
+
+@keyframes preview-center-glow-breath {
+  0%, 100% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+
+.animate-preview-center-breath,
+.animate-preview-center-steady {
+  transform: scale(1.18);
+  opacity: 1;
+  transform-origin: center center !important;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* =========================================================================
+   KOZMETİK AMETİST: ÇİZİMSİ KRİSTAL POP & HER 4'TE 1 ÇİZİMSİ LIKE PATLAMASI (PURPLE)
+   (KULLANICI İSTEĞİ: Patlama animasyonunu değiştir ve her 4 de 1 de blok parçalarına çizimsi like gelsin)
+   ========================================================================= */
+
+/* 1. Çizimsi Kristal Parçaları (Sol-Üst, Sağ-Üst, Sağ-Alt, Sol-Alt fırlayış) */
+@keyframes comic-shard-1 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(-12px, -12px, 0) rotate(-18deg) scale(1.12);
+    opacity: 1;
+    filter: drop-shadow(0 0 8px #f497b6);
+  }
+  70% {
+    transform: translate3d(-18px, -15px, 0) rotate(-32deg) scale(0.85);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-24px, -14px, 0) rotate(-45deg) scale(0);
+    opacity: 0;
+  }
+}
+.animate-comic-shard-1 {
+  animation: comic-shard-1 0.40s cubic-bezier(0.18, 0.9, 0.28, 1) forwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+@keyframes comic-shard-2 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(12px, -12px, 0) rotate(18deg) scale(1.12);
+    opacity: 1;
+    filter: drop-shadow(0 0 8px #c084fc);
+  }
+  70% {
+    transform: translate3d(18px, -15px, 0) rotate(32deg) scale(0.85);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(24px, -14px, 0) rotate(45deg) scale(0);
+    opacity: 0;
+  }
+}
+.animate-comic-shard-2 {
+  animation: comic-shard-2 0.40s cubic-bezier(0.18, 0.9, 0.28, 1) forwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+@keyframes comic-shard-3 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(12px, 12px, 0) rotate(22deg) scale(1.12);
+    opacity: 1;
+    filter: drop-shadow(0 0 8px #f497b6);
+  }
+  70% {
+    transform: translate3d(18px, 16px, 0) rotate(40deg) scale(0.85);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(24px, 18px, 0) rotate(60deg) scale(0);
+    opacity: 0;
+  }
+}
+.animate-comic-shard-3 {
+  animation: comic-shard-3 0.40s cubic-bezier(0.18, 0.9, 0.28, 1) forwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+@keyframes comic-shard-4 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(-12px, 12px, 0) rotate(-22deg) scale(1.12);
+    opacity: 1;
+    filter: drop-shadow(0 0 8px #c084fc);
+  }
+  70% {
+    transform: translate3d(-18px, 16px, 0) rotate(-40deg) scale(0.85);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-24px, 18px, 0) rotate(-60deg) scale(0);
+    opacity: 0;
+  }
+}
+.animate-comic-shard-4 {
+  animation: comic-shard-4 0.40s cubic-bezier(0.18, 0.9, 0.28, 1) forwards;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* 2. HER 4'TE 1 BLOKTA ÇIKAN ÇİZİMSİ LIKE (👍) STICKER ANİMASYONU */
+@keyframes comic-like-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0) rotate(-18deg);
+    opacity: 0;
+  }
+  28% {
+    transform: translate(-50%, -50%) scale(1.40) rotate(10deg);
+    opacity: 1;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 14px #fef08a);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.15) rotate(-3deg);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(-50%, -58%) scale(1.05) rotate(2deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -85%) scale(0.4) rotate(8deg);
+    opacity: 0;
+  }
+}
+.animate-comic-like-pop {
+  animation: comic-like-pop 0.54s cubic-bezier(0.18, 0.95, 0.28, 1.15) forwards;
+  will-change: transform, opacity, filter;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+/* 3. Çizimsi Puf Bulutu / Hız Çizgileri Halesi */
+@keyframes comic-puff-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(-50%, -50%) scale(1.08) rotate(15deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 8px #ffffff);
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.22) rotate(35deg);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.38) rotate(50deg);
+    opacity: 0;
+  }
+}
+.animate-comic-puff-ring {
+  animation: comic-puff-ring 0.38s ease-out forwards;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+/* 4. Çizimsi Parıltı Yıldızları (✦) */
+@keyframes comic-star-spark {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  30% {
+    transform: translate3d(var(--star-x, 0px), var(--star-y, 0px), 0) scale(1.30) rotate(45deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 10px #f497b6);
+  }
+  100% {
+    transform: translate3d(calc(var(--star-x, 0px) * 1.4), calc(var(--star-y, 0px) * 1.4), 0) scale(0) rotate(90deg);
+    opacity: 0;
+  }
+}
+.animate-comic-star-spark {
+  animation: comic-star-spark 0.42s cubic-bezier(0.16, 0.9, 0.28, 1) forwards;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+/* =========================================================================
+   KUZEY IŞIKLARI (CYAN) — REFERANS VİDEOYLA 1'E 1 AYNI 60 FPS PATLAMA:
+   1. 0..32ms anında ince parlak yarık tam koridora net şekilde açılır
+   2. 0ms anında merkezde kümelenmiş keskin kenarlı, bulanıksız düz (0°) mini kareler iki uca yayılır
+   3. ~420ms içinde koridor ve kareler çamurlaşmadan temiz biçimde söner
+   ========================================================================= */
+
+@keyframes cyan-lane-ribbon-h {
+  0% {
+    transform: scale3d(1, 0.58, 1);
+    opacity: 1;
+  }
+  3% {
+    transform: scale3d(1, 1, 1);
+    opacity: 1;
+  }
+  65% {
+    transform: scale3d(1, 1, 1);
+    opacity: 1;
+  }
+  86% {
+    transform: scale3d(1, 0.56, 1);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale3d(1, 0.16, 1);
+    opacity: 0;
+  }
+}
+
+.animate-cyan-lane-ribbon-h {
+  animation: cyan-lane-ribbon-h 0.38s cubic-bezier(0.12, 0.92, 0.25, 1) forwards;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+@keyframes cyan-lane-ribbon-v {
+  0% {
+    transform: scale3d(0.58, 1, 1);
+    opacity: 1;
+  }
+  3% {
+    transform: scale3d(1, 1, 1);
+    opacity: 1;
+  }
+  65% {
+    transform: scale3d(1, 1, 1);
+    opacity: 1;
+  }
+  86% {
+    transform: scale3d(0.56, 1, 1);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale3d(0.16, 1, 1);
+    opacity: 0;
+  }
+}
+
+.animate-cyan-lane-ribbon-v {
+  animation: cyan-lane-ribbon-v 0.38s cubic-bezier(0.12, 0.92, 0.25, 1) forwards;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+@keyframes cyan-lane-core-h {
+  0% {
+    transform: scale3d(1, 0.32, 1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale3d(1, 0.95, 1);
+    opacity: 0;
+  }
+}
+
+.animate-cyan-lane-core-h {
+  animation: cyan-lane-core-h 0.018s ease-out forwards;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+@keyframes cyan-lane-core-v {
+  0% {
+    transform: scale3d(0.32, 1, 1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale3d(0.95, 1, 1);
+    opacity: 0;
+  }
+}
+
+.animate-cyan-lane-core-v {
+  animation: cyan-lane-core-v 0.018s ease-out forwards;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+@keyframes cyan-mini-cube-scatter {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale3d(1.06, 1.06, 1);
+    opacity: var(--cube-op, 1);
+  }
+  18% {
+    transform: translate3d(calc(-50% + var(--cube-dx, 0px) * 0.56), calc(-50% + var(--cube-dy, 0px) * 0.56), 0) scale3d(1.02, 1.02, 1);
+    opacity: var(--cube-op, 1);
+  }
+  58% {
+    transform: translate3d(calc(-50% + var(--cube-dx, 0px) * 0.88), calc(-50% + var(--cube-dy, 0px) * 0.88), 0) scale3d(0.94, 0.94, 1);
+    opacity: calc(var(--cube-op, 1) * 0.95);
+  }
+  84% {
+    transform: translate3d(calc(-50% + var(--cube-dx, 0px) * 0.97), calc(-50% + var(--cube-dy, 0px) * 0.97), 0) scale3d(0.80, 0.80, 1);
+    opacity: calc(var(--cube-op, 1) * 0.45);
+  }
+  100% {
+    transform: translate3d(calc(-50% + var(--cube-dx, 0px)), calc(-50% + var(--cube-dy, 0px)), 0) scale3d(0.68, 0.68, 1);
+    opacity: 0;
+  }
+}
+
+.animate-cyan-mini-cube {
+  animation: cyan-mini-cube-scatter 0.38s cubic-bezier(0.08, 0.94, 0.22, 1) forwards;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+@keyframes cyan-mini-cube-early {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale3d(1.06, 1.06, 1);
+    opacity: var(--cube-op, 1);
+  }
+  38% {
+    transform: translate3d(calc(-50% + var(--cube-dx, 0px) * 0.62), calc(-50% + var(--cube-dy, 0px) * 0.62), 0) scale3d(0.98, 0.98, 1);
+    opacity: calc(var(--cube-op, 1) * 0.85);
+  }
+  100% {
+    transform: translate3d(calc(-50% + var(--cube-dx, 0px)), calc(-50% + var(--cube-dy, 0px)), 0) scale3d(0.60, 0.60, 1);
+    opacity: 0;
+  }
+}
+
+.animate-cyan-mini-cube-early {
+  animation: cyan-mini-cube-early 0.15s cubic-bezier(0.12, 0.90, 0.25, 1) forwards;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+
+
+/* =========================================================================
+   KOZMETİK AMETİST (PURPLE):
+   - KULLANICI İSTEĞİ:
+     1. Like'ler kalsın (Görsel 2'deki gibi blokların üzerinde ve patlamada fırlar)
+     2. Mor renkli küçük baloncuklar yerine mutlu yüz emojisi (😊) ve kalp emojisi (💖) koy
+     3. Gün batımındaki patlama gibi düzenli ve onun yok olma şekli ile aynı şekilde yok olan hafif küçük bloklar
+   ========================================================================= */
+
+@keyframes amethyst-orderly-erode {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.86);
+    opacity: 1;
+    filter: brightness(1.18);
+  }
+  14% {
+    /* Gün batımındaki gibi yerinde düzenli durur */
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.90);
+    opacity: 1;
+    filter: brightness(1.08);
+    animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  52% {
+    /* Gün batımındaki gibi doğrudan tek hamlede 80 derece akıcı dönüş */
+    transform: translate3d(0, 0, 0) rotate(calc(var(--spin-dir, 1) * 80deg)) scale(0.92);
+    opacity: 1;
+    filter: brightness(1.15);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
+  }
+  76% {
+    /* 80 derecede kalarak yerinde eriyiş (Gün batımındaki gibi) */
+    transform: translate3d(0, 1px, 0) rotate(calc(var(--spin-dir, 1) * 80deg)) scale(0.50);
+    opacity: 0.6;
+    filter: brightness(1.28);
+  }
+  100% {
+    /* Gün batımındaki gibi tamamen pürüzsüzce yok oluş */
+    transform: translate3d(0, 2px, 0) rotate(calc(var(--spin-dir, 1) * 80deg)) scale(0);
+    opacity: 0;
+    filter: brightness(1.4);
+  }
+}
+
+.animate-amethyst-orderly-erode {
+  animation: amethyst-orderly-erode 0.50s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+/* Mutlu Yüz Emojisi (😊), Kalp Emojisi (💖) ve Like (👍): Kullanıcı isteğiyle dengeli boyutta ve kalabalık patlama animasyonu */
+@keyframes amethyst-emoji-orderly-erode {
+  0% {
+    transform: translate(calc(-50% + var(--emoji-x, 0px)), calc(-50% + var(--emoji-y, 0px))) scale(0.35) rotate(0deg);
+    opacity: 0;
+  }
+  16% {
+    /* Dengeli, net ve derli toplu duruş */
+    transform: translate(calc(-50% + var(--emoji-x, 0px)), calc(-50% + var(--emoji-y, 0px))) scale(1.02) rotate(var(--emoji-rot, 8deg));
+    opacity: 1;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.38));
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+  50% {
+    /* Blok 80 derece dönerken emojiler de uyumlu hafif yaylanır */
+    transform: translate(calc(-50% + var(--emoji-x, 0px)), calc(-50% + var(--emoji-y, 0px))) scale(1.06) rotate(calc(var(--emoji-rot, 8deg) + 20deg));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
+  }
+  76% {
+    /* Gün batımındaki gibi yerinde küçülerek eriyiş */
+    transform: translate(calc(-50% + var(--emoji-x, 0px)), calc(-50% + var(--emoji-y, 0px))) scale(0.50) rotate(calc(var(--emoji-rot, 8deg) + 35deg));
+    opacity: 0.6;
+  }
+  100% {
+    /* Gün batımındaki gibi pürüzsüzce sıfıra eriyerek yok oluş */
+    transform: translate(calc(-50% + var(--emoji-x, 0px)), calc(-50% + var(--emoji-y, 0px))) scale(0) rotate(calc(var(--emoji-rot, 8deg) + 50deg));
+    opacity: 0;
+  }
+}
+
+.animate-amethyst-emoji-erode,
+.animate-amethyst-emoji-float {
+  animation: amethyst-emoji-orderly-erode 0.50s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+  will-change: transform, opacity;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+/* Görsel 2'deki Mavi LIKE (👍) Rozetinin Yükseliş Animasyonu */
+@keyframes amethyst-like-rise {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4) rotate(-14deg);
+    opacity: 0;
+  }
+  26% {
+    transform: translate(-50%, -50%) scale(1.35) rotate(6deg);
+    opacity: 1;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.45)) drop-shadow(0 0 12px #38bdf8);
+  }
+  55% {
+    transform: translate(-50%, -60%) scale(1.10) rotate(-2deg);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(-50%, -75%) scale(1.0) rotate(3deg);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate(-50%, -100%) scale(0.35) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+.animate-amethyst-like-rise {
+  animation: amethyst-like-rise 0.54s cubic-bezier(0.18, 0.95, 0.28, 1.15) forwards;
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+/* Videodaki gibi bloğa gelen ve 1 saniye sonra yok olan toz mavi LIKE animasyonu */
+@keyframes placed-like-1s {
+  0% {
+    transform: scale(0.2) rotate(-8deg);
+    opacity: 0;
+  }
+  14% {
+    transform: scale(1.18) rotate(3deg);
+    opacity: 1;
+    filter: drop-shadow(0 2px 8px rgba(2, 132, 199, 0.55));
+    animation-timing-function: cubic-bezier(0.18, 1.15, 0.28, 1.2);
+  }
+  24% {
+    transform: scale(1.0) rotate(0deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.2) rotate(6deg);
+    opacity: 0;
+  }
+}
+
+.animate-placed-like-1s {
+  animation: placed-like-1s 1.0s cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+.animate-amethyst-like-rise {
+  animation: amethyst-like-rise 0.54s cubic-bezier(0.18, 0.95, 0.28, 1.15) forwards;
+  will-change: transform, opacity, filter;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+/* Kozmetik Ametist Patlamasında Görsel 2'deki gibi arkadan kenarlara yayılan ışık animasyonu */
+@keyframes amethyst-lane-radiance {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  70% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.animate-amethyst-lane-radiance {
+  animation: amethyst-lane-radiance 0.54s ease-out forwards;
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+/* =========================================================================
+   ANA MENÜ: KOZMİK UZAY & 3D PARLAK BLOK ARAYÜZ STİLLERİ
+   ========================================================================= */
+
+.cosmic-menu-glass {
+  background: linear-gradient(180deg, rgba(11, 15, 44, 0.78) 0%, rgba(6, 9, 28, 0.84) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.34);
+  box-shadow:
+    0 14px 34px rgba(2, 4, 22, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 8px rgba(4, 6, 26, 0.5);
+}
+
+.cosmic-oyna-btn {
+  background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 52%, #5b21b6 100%);
+  border: 1.5px solid rgba(196, 181, 253, 0.65);
+  box-shadow:
+    0 5px 0 #3b0764,
+    0 12px 28px rgba(109, 40, 217, 0.55),
+    inset 0 2px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 4px rgba(46, 16, 101, 0.55);
+}
+
+.cosmic-oyna-btn:hover {
+  background: linear-gradient(180deg, #9d75f8 0%, #7c3aed 52%, #6d28d9 100%);
+}
+
+.cosmic-oyna-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #3b0764,
+    0 6px 16px rgba(109, 40, 217, 0.45),
+    inset 0 1px 2px rgba(255, 255, 255, 0.35);
+}
+
+.cosmic-book-btn {
+  background: linear-gradient(180deg, #38bdf8 0%, #2563eb 55%, #1d4ed8 100%);
+  border: 1.5px solid rgba(186, 230, 253, 0.7);
+  box-shadow:
+    0 5px 0 #1e3a8a,
+    0 10px 22px rgba(37, 99, 235, 0.45),
+    inset 0 2px 1px rgba(255, 255, 255, 0.55);
+}
+
+.cosmic-book-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #1e3a8a,
+    0 5px 12px rgba(37, 99, 235, 0.35);
+}
+
+.cosmic-secondary-btn {
+  background: linear-gradient(180deg, rgba(22, 29, 74, 0.92) 0%, rgba(11, 15, 44, 0.96) 100%);
+  border: 1.5px solid rgba(129, 140, 248, 0.36);
+  box-shadow:
+    0 4px 0 #050718,
+    0 10px 20px rgba(2, 4, 20, 0.65),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.2);
+}
+
+.cosmic-secondary-btn:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(180deg, rgba(29, 38, 94, 0.95) 0%, rgba(14, 19, 54, 0.98) 100%);
+}
+
+.cosmic-secondary-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #050718,
+    0 4px 10px rgba(2, 4, 20, 0.55);
+}
+
+/* =========================================================================
+   PROFESYONEL 60 FPS ANİMASYON SİSTEMİ
+   ========================================================================= */
+
+/* Blok Tahtaya Yerleşirken Hafif Işık Efekti */
+@keyframes block-place-glint {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  28% {
+    opacity: 0.72;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+.animate-block-place-glint {
+  animation: block-place-glint 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* 1. Satır & Sütun Temizleme: Soldan Sağa Hızlı Işık Dalgası */
+@keyframes line-wave-sweep-h {
+  0% {
+    transform: translate3d(-110%, 0, 0) scaleX(0.65);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(125%, 0, 0) scaleX(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-line-wave-h {
+  animation: line-wave-sweep-h 0.20s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes line-wave-sweep-v {
+  0% {
+    transform: translate3d(0, -110%, 0) scaleY(0.65);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(0, 125%, 0) scaleY(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-line-wave-v {
+  animation: line-wave-sweep-v 0.20s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Satır Etrafında Parlak Sarı Enerji Çizgisi */
+@keyframes lane-yellow-energy {
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.008);
+  }
+  60% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+}
+
+.animate-lane-yellow-energy {
+  animation: lane-yellow-energy 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Temizlenen Alanın Kısa Süreli Işıldaması (Afterglow) */
+@keyframes lane-afterglow-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  26% {
+    opacity: 0.88;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+.animate-lane-afterglow {
+  animation: lane-afterglow-fade 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Blokların Aynı Anda Parlak Sarıya Dönüşüp Hafif Kabarması */
+@keyframes block-yellow-ignition {
+  0% {
+    transform: scale(1);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1.02);
+  }
+}
+
+.animate-block-yellow-ignition {
+  animation: block-yellow-ignition 0.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+/* Merkezden / Dışa Doğru Dağılarak Küçülüp Kaybolan Blok Parçacıkları */
+@keyframes cell-radial-scatter {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: translate3d(calc(var(--sx, 0px) * 0.42), calc(var(--sy, 0px) * 0.42), 0) rotate(calc(var(--srot, 24deg) * 0.4)) scale(0.85);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0) rotate(var(--srot, 45deg)) scale(0.08);
+    opacity: 0;
+  }
+}
+
+.animate-cell-radial-scatter {
+  animation: cell-radial-scatter 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+/* 2 & 3. Büyük Patlama (Çoklu Satır) Tahta Işık Patlaması + Mint Yeşili Arka Plan & Ekran Işıması */
+@keyframes board-big-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  45% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+
+.animate-board-big-burst {
+  animation: board-big-burst 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes mint-bg-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.01);
+  }
+  42% {
+    opacity: 0.94;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.09);
+  }
+}
+
+.animate-mint-bg-bloom {
+  animation: mint-bg-bloom 0.64s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes mint-screen-aura {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  22% {
+    opacity: 0.88;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+.animate-mint-screen-aura {
+  animation: mint-screen-aura 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes block-board-gold-pulse {
+  0% {
+    opacity: 0;
+  }
+  24% {
+    opacity: 0.88;
+  }
+  60% {
+    opacity: 0.52;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-block-board-gold-pulse {
+  animation: block-board-gold-pulse 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: opacity;
+}
+
+/* 5. Puan Kazanma: Yukarı Yükselen Puan, Puan Kartı Işık Patlaması, Hafif Ekran Parlaması */
+@keyframes score-float-rise {
+  0% {
+    transform: translate3d(-50%, 6px, 0) scale(0.68);
+    opacity: 0;
+  }
+  18% {
+    transform: translate3d(-50%, -10px, 0) scale(1.14);
+    opacity: 1;
+  }
+  42% {
+    transform: translate3d(-50%, -26px, 0) scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-50%, -62px, 0) scale(0.92);
+    opacity: 0;
+  }
+}
+
+.animate-score-float-rise {
+  animation: score-float-rise 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes score-badge-burst {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1.22);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.animate-score-badge-burst {
+  animation: score-badge-burst 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes score-num-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-score-num-pop {
+  animation: score-num-pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+@keyframes score-screen-flash {
+  0% {
+    opacity: 0;
+  }
+  26% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-score-screen-flash {
+  animation: score-screen-flash 0.30s ease-out forwards;
+  will-change: opacity;
+}
